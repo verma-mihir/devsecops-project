@@ -17,8 +17,10 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                echo 'Installing Python dependencies...'
+                echo 'Installing Python and dependencies...'
                 sh '''
+                    apt-get update -qq
+                    apt-get install -y -qq python3 python3-pip
                     pip3 install --quiet flask pytest
                 '''
             }
