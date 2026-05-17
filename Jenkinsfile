@@ -18,23 +18,22 @@ pipeline {
         stage('Run Tests') {
             steps {
                 echo 'Running tests inside Docker...'
-                sh '''
-                    docker run --rm \
-                      -v $(pwd):/project \
-                      -w /project \
-                      python:3.11-slim \
-                      sh -c "pip install --quiet flask pytest && cd app && python3 -m pytest test_app.py -v"
-                '''
+                sh """
+                    docker run --rm \\
+                      -v \$(pwd):/project \\
+                      -w /project/app \\
+                      python:3.11-slim \\
+                      sh -c 'pip install --quiet flask pytest && python3 -m pytest test_app.py -v'
+                """
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                echo "Building Docker image: ${IMAGE_NAME}:${IMAGE_TAG}"
-                sh '''
+                sh """
                     docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
                     docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${IMAGE_NAME}:latest
-                '''
+                """
             }
         }
 
