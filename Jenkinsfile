@@ -10,20 +10,17 @@ pipeline {
 
         stage('Checkout') {
             steps {
-                echo 'Pulling code from GitHub...'
                 checkout scm
             }
         }
 
         stage('Run Tests') {
             steps {
-                echo 'Running tests inside Docker...'
                 sh """
                     docker run --rm \\
                       -v \$(pwd):/project \\
-                      -w /project/app \\
                       python:3.11-slim \\
-                      sh -c 'pip install --quiet flask pytest && python3 -m pytest test_app.py -v'
+                      sh /project/run_tests.sh
                 """
             }
         }
