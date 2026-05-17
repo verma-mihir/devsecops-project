@@ -17,10 +17,8 @@ pipeline {
         stage('Run Tests') {
             steps {
                 sh '''
-                    docker run --rm \
-                      -v ${WORKSPACE}:/project \
-                      python:3.11-slim \
-                      sh /project/run_tests.sh
+                    pip3 install --quiet flask pytest
+                    python3 -m pytest app/test_app.py -v
                 '''
             }
         }
@@ -28,8 +26,7 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 sh '''
-                    docker build -t ${IMAGE_NAME}:${IMAGE_TAG} .
-                    docker tag ${IMAGE_NAME}:${IMAGE_TAG} ${IMAGE_NAME}:latest
+                    docker build -t devsecops-app:latest .
                 '''
             }
         }
@@ -43,10 +40,10 @@ pipeline {
 
     post {
         success {
-            echo "Pipeline SUCCESS — image ${IMAGE_NAME}:${IMAGE_TAG} is ready"
+            echo "Pipeline SUCCESS"
         }
         failure {
-            echo "Pipeline FAILED — check the logs above"
+            echo "Pipeline FAILED"
         }
     }
 }
