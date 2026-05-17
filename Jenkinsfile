@@ -15,23 +15,15 @@ pipeline {
             }
         }
 
-        stage('Install Dependencies') {
-            steps {
-                echo 'Installing Python and dependencies...'
-                sh '''
-                    apt-get update -qq
-                    apt-get install -y -qq python3 python3-pip
-                    pip3 install --quiet flask pytest
-                '''
-            }
-        }
-
         stage('Run Tests') {
             steps {
-                echo 'Running pytest...'
+                echo 'Running tests inside Docker...'
                 sh '''
-                    cd app
-                    python3 -m pytest test_app.py -v
+                    docker run --rm \
+                      -v $(pwd)/app:/app \
+                      -w /app \
+                      python:3.11-slim \
+                      sh -c "pip install --quiet flask pytest && python3 -m pytest test_app.py -v"
                 '''
             }
         }
