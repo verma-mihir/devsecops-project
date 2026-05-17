@@ -17,7 +17,7 @@ pipeline {
         stage('Run Tests') {
             steps {
                 sh '''
-                    pip3 install --quiet flask pytest
+                    pip3 install --quiet flask pytest --break-system-packages
                     python3 -m pytest app/test_app.py -v
                 '''
             }
