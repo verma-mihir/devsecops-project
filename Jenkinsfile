@@ -20,10 +20,10 @@ pipeline {
                 echo 'Running tests inside Docker...'
                 sh '''
                     docker run --rm \
-                      -v $(pwd)/app:/app \
-                      -w /app \
+                      -v $(pwd):/project \
+                      -w /project \
                       python:3.11-slim \
-                      sh -c "pip install --quiet flask pytest && python3 -m pytest test_app.py -v"
+                      sh -c "pip install --quiet flask pytest && cd app && python3 -m pytest test_app.py -v"
                 '''
             }
         }
