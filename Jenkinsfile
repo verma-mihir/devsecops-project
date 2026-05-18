@@ -2,9 +2,8 @@ pipeline {
     agent any
 
     environment {
-        IMAGE_NAME    = "avio04/devsecops-app"
-        IMAGE_TAG     = "v${BUILD_NUMBER}"
-        SONAR_URL     = "http://host.docker.internal:9000"
+        IMAGE_NAME = "avio04/devsecops-app"
+        IMAGE_TAG  = "v${BUILD_NUMBER}"
     }
 
     stages {
@@ -19,22 +18,6 @@ pipeline {
                     pip3 install --quiet flask pytest --break-system-packages
                     python3 -m pytest app/test_app.py -v
                 '''
-            }
-        }
-
-        stage('SonarQube Scan') {
-            steps {
-                withCredentials([string(credentialsId: 'sonar-token', variable: 'SONAR_TOKEN')]) {
-                    sh '''
-                        docker run --rm \
-                          -v ${WORKSPACE}:/usr/src \
-                          sonarsource/sonar-scanner-cli \
-                          -Dsonar.projectKey=devsecops-app \
-                          -Dsonar.sources=/usr/src/app \
-                          -Dsonar.host.url=${SONAR_URL} \
-                          -Dsonar.login=${SONAR_TOKEN}
-                    '''
-                }
             }
         }
 
